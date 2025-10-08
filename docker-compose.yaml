@@ -1,0 +1,30 @@
+services:
+  db:
+    container_name: authenticator-db
+    image: mysql:latest
+    ports:
+      - "3306:3306"
+    env_file:
+      - ./back/.env
+    volumes:
+      - authenticator-data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  api: 
+    container_name: back
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    build: 
+      context: ./back
+      dockerfile: Dockerfile
+    env_file:
+      - ./back/.env
+    depends_on:
+      - db
+    volumes:
+      - ./back:/app:Z
+      - /app/node_modules
+    command: npx ts-node-dev --respawn --transpile-only src/index.ts
+volumes:
+  authenticator-data:

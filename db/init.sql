@@ -1,0 +1,34 @@
+CREATE DATABASE IF NOT EXISTS authenticator;
+USE authenticator;
+
+DROP TABLE IF EXISTS Totp;
+DROP TABLE IF EXISTS Users;
+
+CREATE TABLE Users (
+    userId INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE Totp (
+    totpId INT AUTO_INCREMENT PRIMARY KEY,
+    userId INT NOT NULL,
+    secret VARCHAR(255),
+    totpEnabled BOOLEAN DEFAULT FALSE,
+    createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (userId) REFERENCES Users(userId) ON DELETE CASCADE
+);
+
+
+DELIMITER //
+CREATE TRIGGER user_insert
+AFTER INSERT ON Users
+FOR EACH ROW
+BEGIN
+    INSERT INTO Totp(userId, secret, totpEnabled)
+    VALUES (NEW.userId, NULL, FALSE);
+END //
+
+DELIMITER ;
+
+INSERT INTO Users(email, password) VALUES ('user@example.com', SHA2('123', 256));
